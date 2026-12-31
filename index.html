@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Animated Graph</title>
+  <style>
+    body { margin: 0; background: #0b1015; display: grid; place-items: center; min-height: 100vh; }
+    canvas { background: #111822; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <canvas id="chart" width="720" height="360"></canvas>
+  <script>
+    const canvas = document.getElementById("chart");
+    const ctx = canvas.getContext("2d");
+    const values = [18, 32, 27, 48, 61, 55, 79, 92];
+    const pad = 48;
+    let progress = 0;
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const w = canvas.width - pad * 2;
+      const h = canvas.height - pad * 2;
+      const maxVal = Math.max(...values);
+
+      // Axes
+      ctx.strokeStyle = "#334155";
+      ctx.beginPath();
+      ctx.moveTo(pad, pad);
+      ctx.lineTo(pad, pad + h);
+      ctx.lineTo(pad + w, pad + h);
+      ctx.stroke();
+
+      // Animated curve
+      const totalSegments = values.length - 1;
+      const exactIdx = progress * totalSegments;
+      const fullIdx = Math.floor(exactIdx);
+      const frac = exactIdx - fullIdx;
+
+      const pt = (i) => ({
+        x: pad + (i / totalSegments) * w,
+        y: pad + h - (values[i] / maxVal) * h
+      });
+
+      ctx.strokeStyle = "#22c55e";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i <= Math.min(fullIdx, totalSegments); i++) {
+        const p = pt(i);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      if (fullIdx < totalSegments) {
+        const a = pt(fullIdx);
+        const b = pt(fullIdx + 1);
+        ctx.lineTo(a.x + (b.x - a.x) * frac, a.y + (b.y - a.y) * frac);
+      }
+      ctx.stroke();
+
+      if (progress < 1) {
+        progress = Math.min(1, progress + 0.015);
+        requestAnimationFrame(draw);
+      }
+    }
+    draw();
+  </script>
+</body>
+</html>
